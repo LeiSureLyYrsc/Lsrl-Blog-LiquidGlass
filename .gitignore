@@ -1,0 +1,29 @@
+# 依赖
+node_modules/
+.pnpm-store/
+.vite/
+*.tsbuildinfo
+
+# 构建产物（由 npm run build 生成，部署时发布其内容，不入库）
+dist/
+
+# 本地临时脚本、截图与验收产物
+.local/
+
+# 日志
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# 环境变量与本地配置（如需共享模板，请提交 .env.example）
+.env
+.env.*
+!.env.example
+
+# 编辑器与操作系统
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

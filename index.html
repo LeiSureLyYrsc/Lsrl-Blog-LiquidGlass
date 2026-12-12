@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<link rel="preload" href="/art/murasame.webp" as="image" fetchpriority="high" />
+<link rel="icon" href="/favicon/Murasame-logo.jpg" />
+<link rel="alternate" type="application/rss+xml" href="/rss.xml" />
+<script>
+  // Apply the saved preference before CSS paints and the glass samples its surface.
+  (() => {
+    const root = document.documentElement
+    let theme
+    try { theme = localStorage.getItem('theme') } catch {}
+    if (theme === 'dark' || theme === 'light') root.dataset.theme = theme
+    root.classList.toggle('dark', root.dataset.theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+  })()
+</script>
+<!--head-->
+</head>
+<body>
+<div id="root"><!--app--></div>
+<script type="application/json" id="route"><!--data--></script>
+<script type="module" src="/src/client.tsx"></script>
+</body>
+</html>
