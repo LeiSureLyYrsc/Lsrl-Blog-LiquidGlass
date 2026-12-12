@@ -17,8 +17,25 @@
   })()
 </script>
 <!--head-->
+<script>
+  // Only the first landing on the homepage in this tab gets a curtain.
+  // If the JS bundle never arrives the static page must still become usable.
+  (() => {
+    if (!['/', '/index.html'].includes(location.pathname) || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    try { if (sessionStorage.getItem('journal-opened')) return } catch {}
+    const root = document.documentElement
+    root.setAttribute('data-opening', '')
+    setTimeout(() => {
+      if (!root.hasAttribute('data-opening')) return
+      root.removeAttribute('data-opening')
+      document.getElementById('root')?.removeAttribute('inert')
+      document.dispatchEvent(new Event('journal:opened'))
+    }, 8000)
+  })()
+</script>
 </head>
 <body>
+<div id="opening" data-glass-skip=""><!--opening--></div>
 <div id="root"><!--app--></div>
 <script type="application/json" id="route"><!--data--></script>
 <script type="module" src="/src/client.tsx"></script>

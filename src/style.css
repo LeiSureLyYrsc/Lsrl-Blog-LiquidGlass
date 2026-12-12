@@ -1,6 +1,7 @@
 @import 'tailwindcss' source(none);
 @source './App.tsx';
 @source './Header.tsx';
+@source './Opening.tsx';
 @source './components/liquid-glass';
 @import 'highlight.js/styles/github-dark.css';
 @custom-variant dark (&:where(.dark, .dark *));
@@ -89,6 +90,53 @@ body {
     position: fixed;
     background-attachment: scroll;
   }
+}
+#opening {
+  display: none;
+}
+html[data-opening] {
+  overflow: hidden;
+}
+html[data-opening] #opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 70% 10%, #ceeee9, transparent 65%),
+    linear-gradient(145deg, #dbe9ff, #edf4ff 50%, #d6defa);
+}
+html.dark[data-opening] #opening {
+  background:
+    radial-gradient(ellipse at 70% 10%, #143e48, transparent 65%),
+    linear-gradient(145deg, #152745, #101b32 50%, #15162e);
+}
+.welcome {
+  text-align: center;
+  width: min(340px, 84vw);
+}
+.welcome img {
+  margin: auto auto 22px;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px #ffffff85,
+    0 10px 32px #0a2c5c30;
+}
+.welcome strong {
+  font-size: clamp(28px, 8vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+}
+.welcome p {
+  color: var(--secondary);
+  margin: 6px 0 32px;
+}
+.welcome-slide {
+  pointer-events: none;
 }
 .site-head,
 .home,

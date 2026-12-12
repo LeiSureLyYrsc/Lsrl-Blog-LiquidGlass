@@ -1,5 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import { App } from '../src/App'
+import { Opening } from '../src/Opening'
 import { site, type Page } from '../src/model'
 
 export function escape(text: string) {
@@ -25,6 +26,7 @@ export function render(template: string, page: Page) {
   // Callback replacements preserve literal dollar sequences in code examples.
   return template
     .replace('<!--head-->', () => head)
+    .replace('<!--opening-->', () => (page.path === '/' ? renderToString(<Opening />) : ''))
     .replace('<!--data-->', () => JSON.stringify({ ...page, html: undefined }).replaceAll('<', '\\u003c'))
     .replace('<!--app-->', () => renderToString(<App page={page} />))
 }

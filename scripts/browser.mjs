@@ -39,7 +39,32 @@ try {
         await document.activeViewTransition?.finished
       })
     const tab = (path) => p.locator('header nav a[href="' + path + '"]')
-    await p.goto(url)
+    // A slow wallpaper must hold the cover, not freeze the slide or show a blank homepage.
+    let release
+    const wallpaper = new Promise((resolve) => {
+      release = resolve
+    })
+    await p.route(
+      '**/art/murasame.webp',
+      async (route) => {
+        await wallpaper
+        await route.continue()
+      },
+      { times: 1 },
+    )
+    await p.goto(url, { waitUntil: 'domcontentloaded' })
+    await p.waitForFunction(() => {
+      const slider = document.querySelector('#opening [role=slider]')
+      const progress = Number(slider?.getAttribute('aria-valuenow'))
+      return progress > 0 && progress < 100
+    })
+    await p.locator('#opening [data-state=pending]').waitFor()
+    assert.ok(await p.locator('#root').evaluate((el) => el.inert))
+    release()
+    await p.locator('html[data-sweep] canvas[data-sweep-band]').waitFor({ state: 'attached' })
+    await p.locator('#opening').waitFor({ state: 'detached' })
+    await p.locator('canvas[data-sweep-band]').waitFor({ state: 'detached' })
+    assert.equal(await p.locator('#root').evaluate((el) => el.inert), false)
     await p.waitForSelector('[data-glass-ready]')
     await checkWidth()
     await p.getByLabel('列表视图').first().click()
@@ -198,6 +223,8 @@ try {
     assert.ok(await p.locator('.home').isVisible())
     assert.ok((await p.evaluate(() => history.length)) <= count)
     assert.equal(loads, 1, 'links, drag and history must reuse a single document')
+    await p.reload({ waitUntil: 'domcontentloaded' })
+    assert.equal(await p.locator('#opening').isVisible(), false, 'no second slide on reload')
     for (const path of ['about', 'friends', 'donate', 'contact', 'posts/blog/add-friend-links']) {
       await p.goto(url + path + '/')
       await checkWidth()
@@ -217,7 +244,13 @@ try {
       document.querySelector('.reading-tools [role=status]')?.textContent.includes('已复制'),
     )
     assert.equal(await p.locator('canvas[data-sweep-band]').count(), 0)
-    console.log(width, 'px: theme, sweep, navigation, glass, search, archive, anchors and content passed')
+    await p.evaluate(() => sessionStorage.removeItem('journal-opened'))
+    await p.goto(url, { waitUntil: 'domcontentloaded' })
+    assert.equal(await p.locator('#opening').isVisible(), false, 'reduced motion skips intro')
+    console.log(
+      width,
+      'px: opening, theme, sweep, navigation, glass, search, archive, anchors and content passed',
+    )
     await p.close()
   }
   assert.deepEqual(errors, [])
